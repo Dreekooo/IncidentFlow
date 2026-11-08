@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM golang:1.25-alpine3.20 AS builder
+FROM golang:1.25-alpine AS builder
 
 WORKDIR /app
 
@@ -12,10 +12,11 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o main .
+RUN GOOS=linux go build -o /app/main .
 
 # Stage 2: Runtime
 FROM alpine:3.20
+RUN apk update && apk upgrade --no-cache
 
 WORKDIR /app
 
