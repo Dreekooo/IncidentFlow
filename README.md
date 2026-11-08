@@ -16,6 +16,7 @@ Realtime incident management platform with a Go backend, React frontend, Postgre
 - PostgreSQL
 - React
 - TypeScript
+- Tailwind CSS
 - Playwright
 - Docker
 - GitHub Actions
