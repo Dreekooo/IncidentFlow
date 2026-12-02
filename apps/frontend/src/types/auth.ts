@@ -1,8 +1,8 @@
 export interface User {
-  id: string;
+  id: number;
   email: string;
-  role: 'ADMIN' | 'USER';
-  created_at: string;
+  first_name: string;
+  last_name: string;
 }
 
 export interface LoginPayload {
@@ -10,12 +10,19 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface LoginResponse {
+  token: string;
+  user_id: number;
+}
+
 export interface RegisterPayload {
   email: string;
   password: string;
+  first_name: string;
+  last_name: string;
 }
 
-export interface AuthResponse {
-  token: string;
-  user: User;
+export interface ProfileResponse {
+  message: string;
+  userID: number;
 }

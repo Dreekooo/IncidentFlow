@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { User, LoginPayload, RegisterPayload } from '../types/auth';
+import type { LoginPayload, RegisterPayload } from '../types/auth';
 import { authApi } from '../api/auth';
 
 interface AuthContextType {
-  user: User | null;
+  userId: number | null;
   token: string | null;
   isLoading: boolean;
   login: (payload: LoginPayload) => Promise<void>;
@@ -14,7 +14,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [userId, setUserId] = useState<number | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -22,12 +22,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const initAuth = async () => {
       if (token) {
         try {
-          const userData = await authApi.getMe();
-          setUser(userData);
+          const profile = await authApi.getProfile();
+          setUserId(profile.userID);
         } catch {
           localStorage.removeItem('token');
           setToken(null);
-          setUser(null);
+          setUserId(null);
         }
       }
       setIsLoading(false);
@@ -40,24 +40,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const data = await authApi.login(payload);
     localStorage.setItem('token', data.token);
     setToken(data.token);
-    setUser(data.user);
+    setUserId(data.user_id);
   };
 
   const register = async (payload: RegisterPayload) => {
-    const data = await authApi.register(payload);
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
+    await authApi.register(payload);
+    await login({ email: payload.email, password: payload.password });
   };
 
   const logout = () => {
     localStorage.removeItem('token');
     setToken(null);
-    setUser(null);
+    setUserId(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ userId, token, isLoading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

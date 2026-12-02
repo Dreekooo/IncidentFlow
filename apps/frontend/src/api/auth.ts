@@ -1,19 +1,29 @@
 import { apiClient } from './client';
-import type { AuthResponse, LoginPayload, RegisterPayload } from '../types/auth';
+import type {
+  LoginPayload,
+  LoginResponse,
+  ProfileResponse,
+  RegisterPayload,
+  User,
+} from '../types/auth';
 
 export const authApi = {
-  login: async (payload: LoginPayload): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>('/auth/login', payload);
+  login: async (payload: LoginPayload): Promise<LoginResponse> => {
+    const response = await apiClient.post<LoginResponse>('/login', payload, {
+      baseURL: 'http://localhost:8080',
+    });
     return response.data;
   },
 
-  register: async (payload: RegisterPayload): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>('/auth/register', payload);
+  register: async (payload: RegisterPayload): Promise<User> => {
+    const response = await apiClient.post<User>('/register', payload, {
+      baseURL: 'http://localhost:8080',
+    });
     return response.data;
   },
 
-  getMe: async (): Promise<AuthResponse['user']> => {
-    const response = await apiClient.get<AuthResponse['user']>('/auth/me');
+  getProfile: async (): Promise<ProfileResponse> => {
+    const response = await apiClient.get<ProfileResponse>('/profile');
     return response.data;
   },
 };
