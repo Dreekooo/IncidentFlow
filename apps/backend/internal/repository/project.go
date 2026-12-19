@@ -10,6 +10,7 @@ import (
 
 type ProjectRepository interface {
 	CreateProject(ctx context.Context, project *models.Project) error
+	GetUserProjects(ctx context.Context, userID int) ([]models.UserProject, error)
 	GetByJoinCode(ctx context.Context, joinCode string) (*models.Project, error)
 	GetByID(ctx context.Context, id int) (*models.Project, error)
 
@@ -71,6 +72,55 @@ func (r *projectRepository) CreateProject(ctx context.Context, project *models.P
 	}
 
 	return nil
+}
+
+func (r *projectRepository) GetUserProjects(ctx context.Context, userID int) ([]models.UserProject, error) {
+	query := `
+		SELECT
+			p.id,
+			p.name,
+			COALESCE(p.description, ''),
+			p.join_code,
+			p.owner_id,
+			p.created_at,
+			pm.role,
+			pm.joined_at
+		FROM projects p
+		INNER JOIN project_members pm ON p.id = pm.project_id
+		WHERE pm.user_id = $1
+		ORDER BY pm.joined_at DESC
+	`
+
+	rows, err := r.db.QueryContext(ctx, query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user projects: %w", err)
+	}
+	defer rows.Close()
+
+	projects := make([]models.UserProject, 0)
+	for rows.Next() {
+		var p models.UserProject
+		err := rows.Scan(
+			&p.ID,
+			&p.Name,
+			&p.Description,
+			&p.JoinCode,
+			&p.OwnerID,
+			&p.CreatedAt,
+			&p.Role,
+			&p.JoinedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan user project: %w", err)
+		}
+		projects = append(projects, p)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error occurred while iterating over user projects: %w", err)
+	}
+
+	return projects, nil
 }
 
 func (r *projectRepository) GetByJoinCode(ctx context.Context, joinCode string) (*models.Project, error) {

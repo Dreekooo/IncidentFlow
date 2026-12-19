@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"errors"
+	"incident-flow/backend/internal/logger"
 	"incident-flow/backend/internal/models"
 	"incident-flow/backend/internal/repository"
 	"incident-flow/backend/internal/utils"
@@ -73,6 +74,34 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{
 		"message": "Project created successfully",
 		"project": project,
+	})
+}
+
+// GET /api/projects
+func (h *ProjectHandler) GetUserProjects(c *gin.Context) {
+	userIDVal, exists := c.Get("userID")
+	if !exists {
+		logger.Warn("get_user_projects: user ID not found in context")
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "user ID not found in context"})
+		return
+	}
+
+	userID, ok := userIDVal.(int)
+	if !ok {
+		logger.Error("get_user_projects: invalid user ID type in context")
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "invalid user context"})
+		return
+	}
+
+	projects, err := h.projectRepo.GetUserProjects(c.Request.Context(), userID)
+	if err != nil {
+		logger.Error("get_user_projects: failed to retrieve projects", "user_id", userID, "error", err.Error())
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to retrieve projects"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"projects": projects,
 	})
 }
 

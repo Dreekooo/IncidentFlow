@@ -4,6 +4,7 @@ type ProjectRole string
 
 const (
 	ProjectRoleOwner  ProjectRole = "owner"
+	ProjectRoleAdmin  ProjectRole = "admin"
 	ProjectRoleMember ProjectRole = "member"
 )
 
@@ -18,11 +19,12 @@ const (
 type IncidentPriority string
 
 const (
-	IncidentPriorityLow    IncidentPriority = "low"
-	IncidentPriorityMedium IncidentPriority = "medium"
-	IncidentPriorityHigh   IncidentPriority = "high"
+	IncidentPriorityLow      IncidentPriority = "low"
+	IncidentPriorityMedium   IncidentPriority = "medium"
+	IncidentPriorityHigh     IncidentPriority = "high"
 	IncidentPriorityCritical IncidentPriority = "critical"
 )
+
 type IncidentStatus string
 
 const (

@@ -59,6 +59,7 @@ func SetupRouter(
 
 		projects := protected.Group("/projects")
 		{
+			projects.GET("", projectHandler.GetUserProjects)   // GET /api/projects
 			projects.POST("", projectHandler.CreateProject)    // POST /api/projects
 			projects.POST("/join", projectHandler.JoinProject) // POST /api/projects/join
 

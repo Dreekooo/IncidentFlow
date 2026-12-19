@@ -38,3 +38,9 @@ type Incident struct {
 	CreatedAt   time.Time        `json:"created_at"`
 	UpdatedAt   time.Time        `json:"updated_at"`
 }
+
+type UserProject struct {
+	Project
+	Role     ProjectRole `json:"role"`
+	JoinedAt time.Time   `json:"joined_at"`
+}
